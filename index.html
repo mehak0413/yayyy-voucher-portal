@@ -1,0 +1,136 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Yayyy Voucher Portal (Demo)</title>
+<meta name="claude:search" content="Demo portal for a gift voucher programme with super admin, client admin and customer logins. Users run campaigns, upload mobile numbers, approve, issue, redeem, support and reconcile vouchers in sidebar dashboards.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#131b33;--mute:#59637d;--line:#dde3f0;--blue:#2f56d9;--side:#111a3a;--gold:#f4b325;--ok:#14663a;--warn:#855200;--bad:#a82a22;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1224;--card:#171f37;--ink:#e9edf8;--mute:#a3adc7;--line:#2c3757;--side:#080c1a;--ok:#70d79c;--warn:#f1c56a;--bad:#ff9d94;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0d1224;--card:#171f37;--ink:#e9edf8;--mute:#a3adc7;--line:#2c3757;--side:#080c1a;--ok:#70d79c;--warn:#f1c56a;--bad:#ff9d94;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 'Plus Jakarta Sans',system-ui,sans-serif}
+.shell{display:flex;min-height:100vh}nav{background:var(--side);color:#fff;width:220px;padding:20px 12px;flex:none}nav b{display:block;font-size:20px;padding:0 10px 16px}
+nav button{display:block;width:100%;text-align:left;background:none;color:#bdc8ea}nav button.on{background:var(--blue);color:#fff}
+main{flex:1;min-width:0;padding:24px}h1{margin:0 0 16px;font-size:24px}h3{margin:0 0 10px;font-size:15px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px;overflow-x:auto}
+.g{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:16px}.g .c{margin:0}.g b{display:block;font-size:26px}
+button,input,select,textarea{font:inherit;border-radius:8px;border:1px solid var(--line);padding:8px 12px;margin:3px;background:var(--card);color:var(--ink)}
+button{background:var(--blue);border-color:transparent;color:#fff;font-weight:600;cursor:pointer}button.s{background:none;border-color:var(--line);color:var(--ink)}
+:focus-visible{outline:3px solid var(--gold)}textarea{width:100%}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:600}
+.p{font-weight:600;white-space:nowrap}.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.bar{display:flex;gap:10px;align-items:center;margin:6px 0}.bar span{width:110px}.bar i{height:12px;border-radius:6px;background:var(--blue)}
+.ticket{background:var(--gold);color:#1d1600;border-radius:16px;padding:20px;margin-bottom:12px;border-right:10px dashed var(--bg)}.ticket b{display:block;font-size:34px}
+.narrow{max-width:460px;margin:auto}.login{max-width:880px;margin:auto;padding:32px 16px}
+@media(max-width:700px){.shell{display:block}nav{width:auto}nav button{display:inline-block;width:auto}main{padding:14px}}
+
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px max(20px,calc(50% - 540px));background:var(--side);color:#fff}.top b{font-size:22px;cursor:pointer}
+.hero{background:var(--side);color:#fff;padding:56px max(20px,calc(50% - 540px)) 72px;display:flex;flex-wrap:wrap;gap:48px;align-items:center}
+.hero>div{flex:1 1 320px}.hero h1{font-size:clamp(34px,5vw,56px);line-height:1.1;margin:0 0 18px;font-weight:800}.hero p{font-size:18px;color:#c3cdef}
+.hero .ticket{max-width:380px;margin:auto;padding:36px;transform:rotate(-4deg);border-right-color:var(--side);box-shadow:0 24px 60px #0007}.hero .ticket b{font-size:64px}
+.sec{max-width:1120px;margin:auto;padding:44px 20px 0}.sec h2{font-size:28px;margin:0 0 18px}
+.sec .g{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.big{font-size:16px;padding:13px 24px}.gold{background:var(--gold);color:#1d1600}
+.auth{max-width:430px;margin:40px auto;padding:0 16px}.auth input{display:block;width:100%;margin:10px 0;padding:12px}.auth button.w{width:100%;margin:8px 0}
+.tabs{display:flex;gap:4px}.tabs button{flex:1}
+footer{text-align:center;color:var(--mute);padding:40px 20px}
+main .g>.c{border-top:4px solid var(--blue)}tr:hover td{background:#2f56d912}nav button{margin:3px 0;padding:11px 14px}
+</style></head><body><div id="app"></div><script>
+const U={god:['god123','god','Super Admin'],maker:['maker123','maker','MB Maker'],checker:['check123','checker','MB Checker']};
+const MENU={god:['Home','Clients','Upload queue','Delivery','Brand stock','Support','Billing','Reports'],maker:['Dashboard','Campaigns','Upload','Approvals','Reports'],checker:['Dashboard','Campaigns','Approvals','Reports'],cust:['My vouchers','History','Help']};
+const DAY=864e5;
+function seed(){const D={camps:[{id:'LOAN100',name:'Loan Disbursal',val:100,days:30,cap:100000,type:'Multi-brand',on:true},{id:'EMI50',name:'On-time EMI',val:50,days:15,cap:50000,type:'Multi-brand',on:true}],brands:[['Amazon','E-commerce',1200],['Myntra','Fashion',90],['Swiggy','Food',400]],files:[],v:[],tickets:[],tpl:'Pending',rem:[3,1]};
+for(let i=0;i<24;i++){const c=D.camps[i%2],r=i%3==0,used=r?(i%2?c.val:c.val/2):0;D.v.push({no:'V'+(1001+i),m:i<2?'9876543210':'98'+(10000000+i*7919),ref:'S'+i,camp:c.id,val:c.val,bal:c.val-used,at:Date.now()-(i%7)*DAY,exp:Date.now()+c.days*DAY,del:i%11==5?'Failed':'Delivered',red:used?[{b:D.brands[i%3][0],a:used,code:'DEMO-'+(4100+i),at:Date.now()}]:[]})}
+D.files.push({camp:'LOAN100',rows:[{m:'9812345678',ref:'N1'},{m:'9898989898',ref:'N2'}],status:'Pending approval',by:'maker'});return D}
+let D=seed(),me=null,page='',note='',pick=null,edit=null;
+try{D=JSON.parse(localStorage.getItem('yd3'))||D}catch(e){}
+const save=()=>{try{localStorage.setItem('yd3',JSON.stringify(D))}catch(e){}};
+addEventListener('storage',()=>{try{D=JSON.parse(localStorage.getItem('yd3'))||D;draw()}catch(e){}});
+const $=i=>document.getElementById(i),val=i=>$(i).value.trim();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const rs=n=>'₹'+n.toLocaleString('en-IN'),mask=m=>m.slice(0,2)+'XXXXXX'+m.slice(8),sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
+const card=(t,h)=>`<div class="c">${t?`<h3>${t}</h3>`:''}${h}</div>`;
+const table=(h,r)=>r.length?`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map(y=>`<td>${y}</td>`).join('')}</tr>`).join('')}</table>`:'<p>Nothing here yet.</p>';
+const btn=(t,f,s)=>`<button class="${s?'s':''}" onclick="${f}">${t}</button>`;
+const kpi=a=>`<div class="g">${a.map(([l,x])=>`<div class="c">${l}<b>${x}</b></div>`).join('')}</div>`;
+const inp=(id,p,v='',t='text')=>`<input id="${id}" type="${t}" placeholder="${p}" aria-label="${p}" value="${esc(v)}">`;
+const sel=(id,a)=>`<select id="${id}" aria-label="${id}">${a.map(x=>`<option>${esc(x)}</option>`).join('')}</select>`;
+const pill=s=>`<span class="p ${/Fail|Reject|Out|Cancel|Expired/.test(s)?'bad':/Pend|Low|Partly|Paus|Open/.test(s)?'warn':'ok'}">${s}</span>`;
+const bars=o=>{const m=Math.max(1,...Object.values(o));return Object.entries(o).map(([k,x])=>`<div class="bar"><span>${esc(k)}</span><i style="width:${x/m*55}%"></i>${x.toLocaleString('en-IN')}</div>`).join('')||'<p>No data yet.</p>'};
+const st=v=>v.cancel?'Cancelled':v.bal==0?'Redeemed':Date.now()>v.exp?'Expired':v.bal<v.val?'Partly redeemed':v.del;
+const live=v=>!v.cancel&&v.bal>0&&Date.now()<=v.exp;
+const go=(p,m)=>{page=p;note=m||'';pick=null;edit=null;draw()};
+const act=m=>{note=m||'';save();draw()};
+function login(){const u=val('u');if(!U[u]||U[u][0]!==val('pw'))return act('Wrong username or password.');me={role:U[u][1],id:u,name:U[u][2]};go(MENU[me.role][0])}
+function otp(){const m=val('m');if(!/^[6-9]\d{9}$/.test(m)||val('o')!=='123456')return act('Enter a valid mobile number and the demo OTP 123456.');me={role:'cust',id:m,name:mask(m)};D.v.forEach(v=>{if(v.m===m&&v.del=='Delivered')v.opened=v.opened||Date.now()});save();go('My vouchers')}
+function out(){me=null;view='';go('')}
+function reset(){D=seed();act('Sample data restored.')}
+function saveCamp(){const id=val('cid').toUpperCase(),name=val('cn'),v=+val('cv'),days=+val('cd'),cap=+val('cap');if(!/^[A-Z0-9_-]+$/.test(id)||!name||!(v>0&&days>0&&cap>0))return act('Fill every campaign field with valid values.');const start=val('sd'),end=val('ed'),daily=+val('dc')||0,brands=val('eb');if(start&&end&&end<start)return act('End date is before start date.');if(brands&&!brands.split(',').every(b=>D.brands.some(x=>x[0]===b.trim())))return act('Unknown brand in eligible brands.');const o={id,name,val:v,days,cap,type:val('type'),start,end,daily,brands},c=D.camps.find(x=>x.id===id);c?Object.assign(c,o):D.camps.push({...o,on:true});edit=null;act('Campaign saved.')}
+function toggle(i){D.camps[i].on=!D.camps[i].on;act()}
+function readFile(f){if(f)f.text().then(t=>$('csv').value=t)}
+const today=()=>new Date().toLocaleDateString('en-CA');
+function upload(){const c=D.camps.find(x=>x.id===val('camp'));if(!c)return act('No active campaign.');if(c.start&&today()<c.start||c.end&&today()>c.end)return act('Campaign is outside its start and end dates.');
+const seen=new Set([...D.v,...D.files.filter(f=>f.status!='Rejected'&&f.status!='Issued').flatMap(f=>f.rows.map(r=>({...r,camp:f.camp})))].map(x=>x.m+'|'+x.camp+'|'+x.ref)),refs=new Set(),good=[],bad=[];
+const lines=val('csv').split('\n').map(x=>x.trim()).filter(x=>x&&!/^mobile_number/i.test(x));
+lines.forEach((l,n)=>{const[m='',cid='',amt='',ref='',nm='']=l.split(',').map(x=>x.trim()),k=m+'|'+c.id+'|'+ref,e=!/^[6-9]\d{9}$/.test(m)?'invalid mobile':cid.toUpperCase()!==c.id?'campaign ID does not match':+amt!==c.val?'voucher value must be '+c.val:!ref?'no reference ID':seen.has(k)?'duplicate':refs.has(ref)?'reference ID repeated in file':'';if(e)bad.push([n+1,l,e]);else{seen.add(k);refs.add(ref);good.push({m,ref,nm})}});
+D.errors=bad;if(good.length)D.files.push({camp:c.id,rows:good,status:'Pending approval',by:me.id});act(`${lines.length} rows received, ${good.length} accepted, ${bad.length} rejected.`)}
+function decide(i,s){D.files[i].status=s;act('File '+s.toLowerCase()+'.')}
+function issue(i){const f=D.files[i],c=D.camps.find(x=>x.id===f.camp);if(!c.on)return act('Campaign is paused.');if(D.tpl!='Approved')return act('The client must approve the message template first.');if(sum(D.v.filter(v=>v.camp===c.id&&!v.cancel),v=>v.val)+f.rows.length*c.val>c.cap)return act('This file would exceed the campaign budget.');if(c.daily&&sum(D.v.filter(v=>v.camp===c.id&&!v.cancel&&new Date(v.at).toDateString()===new Date().toDateString()),v=>v.val)+f.rows.length*c.val>c.daily)return act('This file would exceed the daily budget cap.');
+f.rows.forEach(r=>D.v.push({...r,no:'V'+(1001+D.v.length),camp:c.id,val:c.val,bal:c.val,at:Date.now(),exp:Date.now()+c.days*DAY,del:'Delivered',red:[]}));f.status='Issued';act('Vouchers issued. Messages are simulated.')}
+function resend(i){D.v[i].del='Delivered';act('Message re-sent (simulated).')}
+function cancel(i){D.v[i].cancel=true;act('Voucher cancelled.')}
+function approveTpl(){D.tpl='Approved';act('Template approved.')}
+function setRem(){D.rem=[+val('r1'),+val('r2')];act('Reminder timing saved.')}
+function remind(){let n=0;D.v.forEach(v=>{const left=Math.ceil((v.exp-Date.now())/DAY),due=D.rem.filter(d=>d>0&&left<=d).length;if(live(v)&&!v.red.length&&(v.reminders||0)<due){v.reminders=(v.reminders||0)+1;n++}});act(n+' reminders sent (simulated).')}
+function restock(i){D.brands[i][2]+=500;act('500 sample codes added.')}
+function choose(i){pick={i,b:val('b'+i),a:+val('a'+i)};const v=D.v[i];if(!Number.isInteger(pick.a)||pick.a<1||pick.a>v.bal){pick=null;return act('Enter an amount within your balance.')}act()}
+function back(){pick=null;act()}
+function redeem(){const{i,b,a}=pick,v=D.v[i],br=D.brands.find(x=>x[0]===b);pick=null;if(!live(v)||a>v.bal||br[2]<1)return act('This brand or balance is not available now.');br[2]--;v.bal-=a;v.red.push({b,a,code:'DEMO-'+Math.random().toString(36).slice(2,8).toUpperCase(),at:Date.now()});act('Your code is ready below.')}
+function ticket(){D.tickets.push({m:me.id,t:val('issue'),s:'Open'});act('Request raised. Yayyy support can now see it.')}
+function solve(i){D.tickets[i].s='Resolved';act()}
+function find(){const q=val('q').toUpperCase();$('res').innerHTML=vouchers(v=>(v.no+v.m+v.ref).toUpperCase().includes(q))}
+const vouchers=(f=()=>true)=>table(['Voucher','Mobile','Campaign','Balance','Status','Action'],D.v.map((v,i)=>[v,i]).filter(x=>f(x[0])).reverse().map(([v,i])=>[v.no,mask(v.m),v.camp,rs(v.bal),pill(st(v)),live(v)?btn('Re-send',`resend(${i})`,1)+(v.red.length?'':btn('Cancel',`cancel(${i})`,1)):'-']));
+const files=f=>table(['Campaign','Rows','Value','Uploaded by','Status','Action'],D.files.map((x,i)=>[x.camp,x.rows.length,rs(x.rows.length*D.camps.find(c=>c.id===x.camp).val),x.by,pill(x.status),f(x,i)]).reverse());
+function overview(){const a=D.v.filter(v=>!v.cancel),d=a.filter(v=>v.del=='Delivered'),r=a.filter(v=>v.red.length),iv=sum(a,v=>v.val),rv=sum(a,v=>v.val-v.bal),mix={},days={};a.forEach(v=>{v.red.forEach(x=>mix[x.b]=(mix[x.b]||0)+x.a)});for(let i=6;i>=0;i--){const k=new Date(Date.now()-i*DAY).toDateString();days[k.slice(4,10)]=D.v.filter(v=>new Date(v.at).toDateString()===k).length}
+const gaps=r.map(v=>(v.red[0].at-v.at)/36e5).sort((x,y)=>x-y),n=gaps.length,med=n?Math.round((gaps[Math.floor((n-1)/2)]+gaps[Math.floor(n/2)])/2):0,cats={},cd={};a.forEach(v=>{v.red.forEach(x=>{const k=(D.brands.find(b=>b[0]===x.b)||[])[1];cats[k]=(cats[k]||0)+x.a});const k=v.camp+'|'+new Date(v.at).toLocaleDateString('en-IN'),y=cd[k]=cd[k]||[0,0,0,0,0,0];y[0]++;y[1]+=v.val;if(v.del=='Delivered')y[2]++;if(v.opened)y[3]++;if(v.red.length)y[4]++;y[5]+=v.val-v.bal});
+return kpi([['Link opened',a.filter(v=>v.opened).length],['Median hours to redeem',med],['Issued',a.length],['Delivered',d.length],['Redeemed',r.length],['Redemption rate',Math.round(r.length/(d.length||1)*100)+'%'],['Value redeemed',Math.round(rv/(iv||1)*100)+'%'],['Expired value',rs(sum(a.filter(v=>Date.now()>v.exp),v=>v.bal))],['Cancelled value',rs(sum(D.v.filter(v=>v.cancel),v=>v.val))]])+`<div class="g">${card('Redeemed ₹ by brand',bars(mix))}${card('Vouchers issued, last 7 days',bars(days))}${card('Redeemed ₹ by category',bars(cats))}${card('Time to redeem',bars({'Under 1 day':gaps.filter(h=>h<24).length,'1 to 7 days':gaps.filter(h=>h>=24&&h<168).length,'Over 7 days':gaps.filter(h=>h>=168).length}))}</div>`+card('Campaign by day',table(['Campaign','Day','Issued','Issued ₹','Delivered','Opened','Redeemed','Redeemed ₹'],Object.entries(cd).map(([k,y])=>[...k.split('|'),...y])))}
+const V={
+'Home':()=>overview()+card('Needs attention',table(['Alert','Count'],[['Files ready to issue',D.files.filter(f=>f.status=='Approved').length],['Failed deliveries',D.v.filter(v=>live(v)&&v.del=='Failed').length],['Brands low on codes',D.brands.filter(b=>b[2]<100).length],['Open support requests',D.tickets.filter(t=>t.s=='Open').length]])),
+'Clients':()=>card('Clients',table(['Client','Users','Template','Status'],[['MB Mobile App','1 maker, 1 checker',pill(D.tpl),pill('Active')]]))+card('Campaigns',table(['Campaign','Budget used','State','Action'],D.camps.map((c,i)=>[esc(c.name),rs(sum(D.v.filter(v=>v.camp===c.id&&!v.cancel),v=>v.val))+' of '+rs(c.cap),pill(c.on?'Active':'Paused'),btn(c.on?'Pause':'Resume',`toggle(${i})`,1)]))),
+'Upload queue':()=>card('Files from clients',files((f,i)=>f.status=='Approved'?btn('Issue vouchers',`issue(${i})`):'-'))+card('Issued vouchers (newest first)',vouchers()),
+'Delivery':()=>kpi([['Delivered',D.v.filter(v=>v.del=='Delivered').length],['Failed',D.v.filter(v=>v.del=='Failed').length]])+card('Reminders',btn('Send due reminders','remind()'))+card('Failed messages',vouchers(v=>v.del=='Failed')),
+'Brand stock':()=>card('Brand codes',table(['Brand','Category','Codes left','Status','Action'],D.brands.map((b,i)=>[b[0],b[1],b[2],pill(b[2]<1?'Out':b[2]<100?'Low':'Healthy'),btn('Add codes',`restock(${i})`,1)]))),
+'Support':()=>card('Customer requests',table(['Mobile','Issue','Status','Action'],D.tickets.map((t,i)=>[mask(t.m),esc(t.t),pill(t.s),t.s=='Open'?btn('Resolve',`solve(${i})`):'-'])))+card('Find a voucher',inp('q','Mobile, voucher ID or reference')+btn('Search','find()')+'<div id="res"></div>'),
+'Billing':()=>card('Monthly reconciliation, all sample data',table(['Campaign','Issued','Redeemed','Expired','Cancelled'],D.camps.map(c=>{const a=D.v.filter(v=>v.camp===c.id),o=a.filter(v=>!v.cancel);return[esc(c.name),rs(sum(o,v=>v.val)),rs(sum(o,v=>v.val-v.bal)),rs(sum(o.filter(v=>Date.now()>v.exp),v=>v.bal)),rs(sum(a.filter(v=>v.cancel),v=>v.val))]}))+'<p>Invoice amount and refund of unused value: commercial terms to be agreed.</p>'),
+'Dashboard':()=>overview(),
+'Campaigns':()=>{const c=edit!=null?D.camps[edit]:{};return card('All campaigns',table(['ID','Name','Type','Value','Validity','Budget','State','Action'],D.camps.map((x,i)=>[x.id,esc(x.name),esc(x.type),rs(x.val),x.days+' days',rs(x.cap),pill(x.on?'Active':'Paused'),btn(x.on?'Pause':'Resume',`toggle(${i})`,1)+(me.role=='maker'?btn('Edit',`edit=${i};draw()`,1):'')])))+(me.role=='maker'?card(c.id?'Edit campaign':'New campaign',inp('cid','Campaign ID',c.id)+inp('cn','Name',c.name)+inp('cv','Value ₹',c.val,'number')+inp('cd','Validity days',c.days,'number')+inp('cap','Budget cap ₹',c.cap,'number')+sel('type',[...new Set([c.type||'Multi-brand','Multi-brand',...D.brands.map(b=>b[0])])])+'<p>Start and end date, daily cap, eligible brands (blank means no limit)</p>'+inp('sd','Start date',c.start||'','date')+inp('ed','End date',c.end||'','date')+inp('dc','Daily cap ₹',c.daily||'','number')+inp('eb','Eligible brands, comma separated',c.brands||'')+btn('Save campaign','saveCamp()')):'')+card('Message template and reminders',`<p>“MB Mobile App: you have received a gift voucher.” ${pill(D.tpl)}</p>`+(D.tpl=='Approved'?'':btn('Approve template','approveTpl()'))+'<p>Reminders, days before expiry</p>'+inp('r1','First',D.rem[0],'number')+inp('r2','Second',D.rem[1],'number')+btn('Save timing','setRem()',1))},
+'Upload':()=>card('Upload recipients',sel('camp',D.camps.filter(c=>c.on).map(c=>c.id))+'<input type="file" accept=".csv" aria-label="CSV file" onchange="readFile(this.files[0])"><textarea id="csv" rows="6" aria-label="Rows" placeholder="mobile_number,campaign_id,voucher_value,mb_reference_id,customer_name">9876543210,LOAN100,100,REF001,Asha</textarea>'+btn('Send for approval','upload()')+((D.errors||[]).length?btn('Download error file','report("errors")',1)+table(['Row','Data','Reason'],D.errors.map(r=>r.map(x=>esc(x)))):'')),
+'Approvals':()=>card('Uploads',files((f,i)=>me.role=='checker'&&f.status=='Pending approval'?btn('Approve',`decide(${i},'Approved')`)+btn('Reject',`decide(${i},'Rejected')`,1):me.role=='maker'&&f.status=='Pending approval'?'Waiting for checker':'-')),
+'Reports':()=>['issuance','redemption','monthly'].map(k=>{const[h,...r]=REP[k][1]();return card(REP[k][0]+' report',btn('Download CSV',`report('${k}')`)+table(h,r.slice(-10).reverse().map(x=>x.map(y=>esc(y??'')))))}).join('')+card('Redemptions',table(['Voucher','Mobile','Brand','Amount','Balance'],D.v.flatMap(v=>v.red.map(r=>[v.no,mask(v.m),r.b,rs(r.a),rs(v.bal)]))))+card('All vouchers',vouchers()),
+'My vouchers':()=>{if(pick)return card('Confirm redemption',`<p>${pick.b} code for ${rs(pick.a)}. This cannot be reversed.</p>`+btn('Confirm','redeem()')+btn('Back','back()',1));return D.v.map((v,i)=>[v,i]).filter(([v])=>v.m===me.id).reverse().map(([v,i])=>{const c=D.camps.find(x=>x.id===v.camp);return`<div class="ticket">${esc(c.name)}<b>${rs(v.bal)}</b>${st(v)}. Valid till ${new Date(v.exp).toLocaleDateString('en-IN')}</div>`+(live(v)?card('',sel('b'+i,c.type=='Multi-brand'?D.brands.map(b=>b[0]).filter(b=>!c.brands||c.brands.split(',').some(x=>x.trim()===b)):[c.type])+inp('a'+i,'Amount ₹','','number')+btn('Get code',`choose(${i})`)):'')}).join('')||card('','No vouchers for this number yet.')},
+'History':()=>card('Your codes',table(['Brand','Amount','Code'],D.v.filter(v=>v.m===me.id).flatMap(v=>v.red.map(r=>[r.b,rs(r.a),r.code])))),
+'Help':()=>card('Need help?',sel('issue',['Message not received','OTP problem','Code not working'])+btn('Raise request','ticket()'))+card('Your requests',table(['Issue','Status'],D.tickets.filter(t=>t.m===me.id).map(t=>[esc(t.t),pill(t.s)])))};
+let view='';
+const when=t=>t?new Date(t).toLocaleString('en-IN'):'';
+const status=v=>{const x=st(v);return(x=='Failed'?'Issued':x=='Partly redeemed'?'Partially redeemed':x).toUpperCase()};
+const BASE=['voucher_id','mb_reference_id','campaign_id','promo_tag','mobile_number','voucher_value','issued_at','delivery_channel','delivery_status','delivered_at','link_opened_at'],END=['balance_remaining','voucher_status','expires_at'];
+const base=v=>[v.no,v.ref,v.camp,(D.camps.find(c=>c.id===v.camp)||{}).name,mask(v.m),v.val,when(v.at),'SMS',v.del,v.del=='Delivered'?when(v.at):'',when(v.opened)],end=v=>[v.bal,status(v),when(v.exp)];
+const REP={issuance:['Issuance and delivery',()=>[[...BASE,...END,'reminders_sent'],...D.v.map(v=>[...base(v),...end(v),v.reminders||0])]],
+redemption:['Redemption',()=>[[...BASE,'redeemed_at','brand_redeemed','brand_category','amount_redeemed',...END],...D.v.flatMap(v=>v.red.map(r=>[...base(v),when(r.at),r.b,(D.brands.find(b=>b[0]===r.b)||[])[1],r.a,...end(v)]))]],
+monthly:['Monthly reconciliation',()=>{const o={};D.v.forEach(v=>{const k=v.camp+'|'+new Date(v.at).toLocaleDateString('en-IN',{month:'short',year:'numeric'}),x=o[k]=o[k]||[0,0,0,0,0];if(v.cancel)x[4]+=v.val;else{x[0]++;x[1]+=v.val;x[2]+=v.val-v.bal;if(Date.now()>v.exp)x[3]+=v.bal}});return[['campaign_id','month','vouchers','issued_value','redeemed_value','expired_value','cancelled_value'],...Object.entries(o).map(([k,x])=>[...k.split('|'),...x])]}],
+errors:['Upload error',()=>[['row','data','reason'],...(D.errors||[])]]};
+const csvText=k=>'\ufeff'+REP[k][1]().map(r=>r.map(x=>{let t=String(x??'');if(/^[=+@]|^-./.test(t))t="'"+t;return'"'+t.replace(/"/g,'""')+'"'}).join(',')).join('\r\n');
+const dl=window.claude&&window.claude.use?window.claude.use('downloads'):null;
+async function report(k){const filename=k+'-report.csv',data=csvText(k);try{const d=await dl;if(d)await d.save({filename,data});else if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download=filename;a.click()}else act('Download is not available in this view.')}catch(e){act('The report was not saved. Please try again.')}}
+const open_=r=>{view=r;note='';draw()};
+const top_=()=>`<div class="top"><b onclick="open_('')">Yayyy</b>${btn('Log in',"open_('cust')")}</div>`;
+function home(){const big=(t,r,c='')=>`<button class="big ${c}" onclick="open_('${r}')">${t}</button>`;
+return top_()+`<div class="hero"><div><h1>Reward customers with just their mobile number</h1><p>Upload a list, approve it, and Yayyy delivers gift vouchers your customers can spend on the brands they like. No API integration needed.</p>${big('Redeem my voucher','cust','gold')}${big('Business login','maker')}</div><div><div class="ticket">MB Mobile App gift voucher<b>₹100</b>Sample voucher. Valid for 30 days.</div></div></div>
+<div class="sec"><h2>How it works</h2><div class="g">${card('1. Upload and approve','<p>One team member uploads mobile numbers. A second one approves the file.</p>')}${card('2. Issue and deliver','<p>Yayyy creates a unique voucher for each valid row and sends it by SMS or WhatsApp.</p>')}${card('3. Redeem and track','<p>The customer verifies by OTP and picks a brand. Reports update for both teams.</p>')}</div></div>
+<div class="sec"><h2>Choose your panel</h2><div class="g">${[['Customer','See your balance, pick a brand and get your code.','cust'],['Client admin','Campaigns, uploads, approvals and reports for MB Mobile App.','maker'],['Super admin','Issue vouchers, monitor delivery, support and billing for Yayyy.','god']].map(([t,d,r])=>card(t,`<p>${d}</p>`+btn('Open login',`open_('${r}')`))).join('')}</div></div><footer>Demo website with sample data. Do not enter real customer details.</footer>`}
+function loginPage(n){const demo={god:['god','god123'],maker:['maker','maker123'],checker:['checker','check123']}[view];
+const tabs=[['cust','Customer'],['maker','Maker'],['checker','Checker'],['god','Yayyy']].map(([r,t])=>`<button class="${r==view?'':'s'}" onclick="open_('${r}')">${t}</button>`).join('');
+return top_()+`<div class="auth">${n}<div class="c"><h3>Log in</h3><div class="tabs">${tabs}</div>${demo?inp('u','Username',demo[0])+inp('pw','Password',demo[1],'password')+'<button class="w" onclick="login()">Log in</button>':inp('m','Mobile number','9876543210')+inp('o','OTP (demo: 123456)')+'<button class="w" onclick="otp()">Verify and continue</button>'}<p>${demo?'Demo details are filled in for you.':'Demo mobile number is filled in.'}</p></div>${btn('Back to home',"open_('')",1)} ${btn('Reset sample data','reset()',1)}</div>`}
+function draw(){const n=note?`<div class="c" role="status">${esc(note)}</div>`:'';
+if(!me){$('app').innerHTML=(view?loginPage(n):home());return}
+$('app').innerHTML=`<div class="shell"><nav aria-label="Panel"><b>Yayyy</b>${MENU[me.role].map(p=>`<button class="${p==page?'on':''}" onclick="go('${p}')">${p}</button>`).join('')}<button onclick="out()">Log out</button></nav><main><div class="${me.role=='cust'?'narrow':''}"><h1>${page}</h1><p>${me.name}</p>${n}${V[page]()}</div></main></div>`}
+draw();
+</script></body></html>
